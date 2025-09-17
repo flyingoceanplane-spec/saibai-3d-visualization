@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saibai Water Treatment System - Interactive 3D Visualization</title>
+    <meta name="description" content="Interactive 3D visualization of the Saibai water treatment system with real-time water flow animation and system feature exploration.">
+    <meta name="keywords" content="water treatment, 3D visualization, Three.js, interactive, environmental technology">
+    
+    <!-- Preload critical resources for faster loading -->
+    <link rel="preload" href="./model.fbx" as="fetch" crossorigin>
+    <link rel="preload" href="./yellow_dot_coordinates_final.json" as="fetch" crossorigin>
+    
+    <!-- Three.js and dependencies from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fflate@0.7.4/umd/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+</head>
+<body style="margin:0;background:#000">
+    <div class="brand-bar">
+        <div class="brand"><span class="brand-dot"></span> <span>Saibai • Interactive 3D</span></div>
+        <div>
+            <button id="toggleHeaderBtn" class="brand-ghost" onclick="toggleTransparency()">Toggle Solid/Transparent</button>
+            <button class="brand-cta" onclick="document.getElementById('featuresSidebar').classList.toggle('show')">System Features</button>
+        </div>
+    </div>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-container">
+            <div class="loading-title">Saibai Water Treatment System</div>
+            <div class="loading-subtitle">Loading 3D Model...</div>
+            <div class="progress-text" id="progressText">0%</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="loading-spinner"></div>
+            <div class="loading-status" id="loadingStatus">Initializing...</div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div id="mainContent">
+        <!-- Legacy control buttons removed (replaced by brand bar actions) -->
+
+
+        <!-- Yellow dot coordinates panel removed -->
+
+        <!-- Camera info removed for production -->
+
+        <!-- Features Bottom Panel -->
+        <div id="featuresSidebar" style="
+            position: fixed;
+            bottom: -25vh;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 25vh;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            transition: bottom 0.3s ease;
+            z-index: 200;
+            overflow-y: auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        ">
+            <div style="padding: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="color: white; margin: 0; font-size: 24px; font-weight: 600;">System Features</h2>
+                    <button id="closeSidebar" style="
+                        background: none;
+                        border: none;
+                        color: white;
+                        font-size: 24px;
+                        cursor: pointer;
+                        padding: 0;
+                        width: 30px;
+                        height: 30px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    ">×</button>
+                </div>
+                
+                <div id="featuresList">
+                    <div class="feature-item" data-feature="1" style="
+                        padding: 10px;
+                        margin-bottom: 6px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 6px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">1. Screen & Trap</div>
+                        <div class="feature-description" data-feature="1" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="2" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">2. Basket like filter</div>
+                        <div class="feature-description" data-feature="2" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="3" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">3. Mesh</div>
+                        <div class="feature-description" data-feature="3" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="4" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">4. Compact Evapotranspiration treatment (CEvaT)</div>
+                        <div class="feature-description" data-feature="4" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="5" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">5. Anaerobic Chamber</div>
+                        <div class="feature-description" data-feature="5" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="6" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">6. Coarse gravel</div>
+                        <div class="feature-description" data-feature="6" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="7" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">7. Medium gravel</div>
+                        <div class="feature-description" data-feature="7" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="8" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">8. Vegetation & soil</div>
+                        <div class="feature-description" data-feature="8" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="9" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">9. Subsurface horizontal flow (SSHF) Constructed wetland (CW)</div>
+                        <div class="feature-description" data-feature="9" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="10" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">10. One-flow valves</div>
+                        <div class="feature-description" data-feature="10" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="11" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">11. Chlorination pump</div>
+                        <div class="feature-description" data-feature="11" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                    
+                    <div class="feature-item" data-feature="12" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                        <div style="color: white; font-size: 16px; font-weight: 500;">12. Storage tank</div>
+                        <div class="feature-description" data-feature="12" style="
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        "></div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        canvas { display: block; }
+        
+        /* Loading Screen Styles */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000; /* Pure black to match 3D space */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        #mainContent {
+            display: none;
+        }
+        
+        .loading-container {
+            text-align: center;
+            color: white;
+        }
+        
+        .loading-title {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            font-weight: 300;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .loading-subtitle {
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .progress-container {
+            width: 400px;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0 auto 20px auto; /* Center the progress bar */
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            width: 0%;
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        
+        .progress-text {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .loading-status {
+            font-size: 1em;
+            opacity: 0.8;
+            margin-top: 20px;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Feature sidebar styles */
+        .feature-item {
+            padding: 10px !important;
+            margin-bottom: 6px !important;
+            border-radius: 6px !important;
+        }
+        
+        
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+            transform: translateY(-2px);
+        }
+        
+        .feature-item.active {
+            background: rgba(0, 122, 255, 0.2) !important;
+            border-color: rgba(0, 122, 255, 0.5) !important;
+        }
+        
+        #featuresSidebar.show {
+            bottom: 0 !important;
+        }
+        
+        /* Apple-style animation for feature descriptions */
+        .feature-description.open {
+            max-height: 500px !important;
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            border-left: 3px solid #007AFF;
+        }
+        
+        .feature-description h3 {
+            color: white;
+            margin: 0 0 15px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .feature-description p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            margin: 0 0 15px 0;
+            font-size: 14px;
+        }
+        
+        .feature-description .key-features {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 3px solid #007AFF;
+        }
+        
+        .feature-description .key-features h4 {
+            color: white;
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .feature-description .key-features ul {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .feature-description .key-features li {
+            margin-bottom: 5px;
+        }
+        
+        /* Mobile responsive styles */
+        @media (max-width: 768px) {
+            #featuresSidebar {
+                height: 30vh !important;
+                bottom: -30vh !important;
+            }
+            
+            #featuresSidebar.show {
+                bottom: 0 !important;
+            }
+            
+            .feature-item {
+                padding: 8px !important;
+                margin-bottom: 4px !important;
+            }
+            
+            .feature-description {
+                font-size: 14px !important;
+            }
+            
+            .feature-description h3 {
+                font-size: 18px !important;
+            }
+            
+            .feature-description p {
+                font-size: 14px !important;
+            }
+            
+            .feature-description .key-features {
+                padding: 12px !important;
+            }
+            
+            .feature-description .key-features h4 {
+                font-size: 16px !important;
+            }
+            
+            .feature-description .key-features ul {
+                font-size: 13px !important;
+            }
+            
+            /* Adjust panel positions for mobile */
+            #coordinatePanel {
+                top: 5px !important;
+                left: 5px !important;
+                padding: 6px 8px !important;
+            }
+            
+            #zoomPanel {
+                top: 70px !important;
+                left: 5px !important;
+                padding: 6px 8px !important;
+            }
+            
+            #controls {
+                top: 5px !important;
+                right: 5px !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            #featuresSidebar {
+                height: 35vh !important;
+                bottom: -35vh !important;
+            }
+            
+            #featuresSidebar.show {
+                bottom: 0 !important;
+            }
+            
+            .feature-item {
+                padding: 6px !important;
+                margin-bottom: 3px !important;
+            }
+            
+            /* Further adjust for very small screens */
+            #coordinatePanel {
+                top: 3px !important;
+                left: 3px !important;
+                padding: 4px 6px !important;
+            }
+            
+            #zoomPanel {
+                top: 65px !important;
+                left: 3px !important;
+                padding: 4px 6px !important;
+            }
+            
+            #controls {
+                top: 3px !important;
+                right: 3px !important;
+            }
+        }
+        /* --- New Theme (inspired by pactto.com) --- */
+        :root{ --bg-start:#0b0b0f; --bg-end:#111521; --glass-bg:rgba(255,255,255,0.06); --glass-stroke:rgba(255,255,255,0.12); --accent:#7cf0ff; --accent-2:#65ffa8; --text:#e8eef6; --muted:#b6c0cc; --brand:#00e5ff; }
+        body{ background: radial-gradient(1200px 700px at 25% -10%, rgba(124,240,255,0.2), transparent 60%), radial-gradient(1000px 600px at 80% 10%, rgba(101,255,168,0.18), transparent 65%), linear-gradient(180deg, var(--bg-start), var(--bg-end)); color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+        .brand-bar{ position: fixed; top:0; left:0; right:0; z-index: 250; display:flex; align-items:center; justify-content:space-between; padding: 10px 14px; backdrop-filter: blur(16px); background: linear-gradient( to bottom, rgba(10,12,18,0.6), rgba(10,12,18,0.05) ); border-bottom: 1px solid var(--glass-stroke); }
+        .brand{ display:flex; align-items:center; gap:10px; font-weight:600; letter-spacing:0.2px; color: var(--text); }
+        .brand-dot{ width:10px; height:10px; border-radius:999px; background: var(--brand); box-shadow:0 0 12px var(--brand); }
+        .brand-cta{ color:#0a0d12; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border:none; padding:8px 12px; border-radius:8px; font-weight:600; cursor:pointer; }
+        .brand-ghost{ color: var(--text); background: var(--glass-bg); border:1px solid var(--glass-stroke); padding:8px 12px; border-radius:8px; font-weight:600; margin-right:8px; cursor:pointer; backdrop-filter: blur(10px); }
+
+        /* Loading screen refresh */
+        #loadingScreen{ background: linear-gradient(180deg, var(--bg-start), var(--bg-end)); font-family: inherit; }
+        .loading-title{ font-size: 2.6em; margin-bottom: 14px; font-weight: 700; letter-spacing: -0.02em; }
+        .loading-subtitle{ font-size: 1.1em; margin-bottom: 28px; opacity: 0.85; color: var(--muted); }
+        .progress-container{ width:420px; height:8px; background: rgba(255,255,255,0.12); border-radius:999px; overflow:hidden; margin:0 auto 16px auto; box-shadow: inset 0 2px 8px rgba(0,0,0,0.35); }
+        .progress-bar{ height:100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius:999px; box-shadow:0 0 18px rgba(0, 229, 255, 0.6); }
+        .progress-text{ font-size:1.3em; font-weight:700; margin-bottom:6px; color:var(--text); text-shadow:none; }
+
+        /* Glass cards for panels */
+        #coordinatePanel, #zoomPanel{ color:var(--text) !important; background: var(--glass-bg) !important; padding:10px 12px !important; border-radius:12px !important; border:1px solid var(--glass-stroke) !important; box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06) !important; font-family: inherit !important; }
+        #coordinatePanel input{ background: rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 8px; padding:4px 6px; }
+
+        /* Control buttons */
+        #controls{ z-index:220 !important; }
+        #controls button{ background: var(--glass-bg) !important; border:1px solid var(--glass-stroke) !important; color: var(--text) !important; border-radius: 10px !important; padding: 10px 14px !important; backdrop-filter: blur(16px) !important; transition: transform .15s ease, background .2s ease, border-color .2s ease; }
+        #controls button:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,0.2) !important; }
+        #controls button:active{ transform: translateY(0); }
+
+        /* Sidebar + items */
+        #featuresSidebar{ background: linear-gradient(180deg, rgba(12,14,20,0.85), rgba(12,14,20,0.6)) !important; border-top:1px solid var(--glass-stroke) !important; font-family: inherit !important; }
+        .feature-item{ padding:12px !important; margin-bottom:8px !important; border-radius:12px !important; background: rgba(255,255,255,0.04) !important; border:1px solid rgba(255,255,255,0.08) !important; }
+        .feature-item:hover{ background: rgba(255,255,255,0.08) !important; transform: translateY(-2px); }
+        .feature-item.active{ background: linear-gradient(180deg, rgba(0,229,255,0.18), rgba(0,229,255,0.08)) !important; border-color: rgba(0,229,255,0.5) !important; }
+        /* Refined boundary between 3D and menu */
+        #featuresSidebar{ border-top-left-radius: 14px; border-top-right-radius: 14px; box-shadow: 0 -18px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08) !important; backdrop-filter: blur(22px) !important; }
+        #featuresSidebar::before{ content:""; position:absolute; top:-24px; left:0; right:0; height:24px; background: linear-gradient(to bottom, rgba(11,12,18,0.85), rgba(11,12,18,0)); pointer-events:none; }
+        /* subtle vignette behind the bottom panel when opened */
+        #featuresSidebar.show::after{ content:""; position: fixed; left:0; right:0; bottom: calc(25vh); height: 28px; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.35)); pointer-events:none; }
+    </style>
+    
+    <script>
+        // Loading screen functions
+        function updateProgress(percentage, status) {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const loadingStatus = document.getElementById('loadingStatus');
+            
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = Math.round(percentage) + '%';
+            loadingStatus.textContent = status;
+        }
+        
+        function hideLoadingScreen() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            const mainContent = document.getElementById('mainContent');
+            
+            loadingScreen.style.display = 'none';
+            mainContent.style.display = 'block';
+        }
+        
+        // Transparency toggle function
+        function toggleTransparency() {
+            if (!fbxModel) return;
+            
+            const toggleBtn = document.getElementById('toggleHeaderBtn');
+            
+            if (!isTransparent) {
+                // Store original materials and make transparent
+                originalMaterials = [];
+                fbxModel.traverse((child) => {
+                    if (child.isMesh && child.material) {
+                        // Store original material
+                        originalMaterials.push({
+                            mesh: child,
+                            originalMaterial: child.material
+                        });
+                        
+                        // Create transparent pale gray material
+                        child.material = new THREE.MeshBasicMaterial({
+                            color: 0xcccccc, // Pale gray
+                            transparent: true,
+                            opacity: 0.3,
+                            side: THREE.DoubleSide
+                        });
+                    }
+                });
+                toggleBtn.textContent = 'Make Solid';
+                isTransparent = true;
+            } else {
+                // Restore original materials
+                originalMaterials.forEach((item) => {
+                    item.mesh.material = item.originalMaterial;
+                });
+                originalMaterials = [];
+                toggleBtn.textContent = 'Make Transparent';
+                isTransparent = false;
+            }
+        }
+        
+        // Water animation function with multiple active dots and constant speed
+        function animateWaterFlow() {
+            if (!animationRunning || allDots.length === 0) return;
+            
+            // Get current time
+            const currentTime = Date.now();
+            
+            // Initialize last animation time if not set
+            if (lastWaterAnimationTime === 0) {
+                lastWaterAnimationTime = currentTime;
+                return;
+            }
+            
+            // Check if enough time has passed to activate the next dot
+            if (currentTime - lastWaterAnimationTime >= waterAnimationInterval) {
+                // Activate the current dot
+                const dot = allDots[currentDotIndex];
+                if (dot && dot.material) {
+                    // Store original scale
+                    const originalScale = dot.scale.clone();
+                    
+                    // Light up with light blue and grow
+                    dot.material.color.setHex(0x66ccff); // Light blue
+                    dot.scale.setScalar(1.5); // Grow to 1.5x size
+                    
+                    // Reset to grey and original size after a longer delay to keep multiple dots active
+                    setTimeout(() => {
+                        if (dot && dot.material) {
+                            dot.material.color.setHex(0x888888); // Grey
+                            dot.scale.copy(originalScale); // Reset to original size
+                        }
+                    }, waterAnimationInterval * maxActiveDots); // Keep active for duration of 4 dots
+                }
+                
+                // Move to next dot
+                currentDotIndex++;
+                
+                // Update last animation time
+                lastWaterAnimationTime = currentTime;
+                
+                // Reset animation when we reach the end
+                if (currentDotIndex >= allDots.length) {
+                    currentDotIndex = 0;
+                }
+            }
+        }
+        
+        // Start water animation
+        function startWaterAnimation() {
+            animationRunning = true;
+            currentDotIndex = 0;
+            lastWaterAnimationTime = 0; // Reset time tracking for constant speed
+            console.log('Water animation started with', allDots.length, 'dots');
+        }
+        
+        // Stop water animation
+        function stopWaterAnimation() {
+            animationRunning = false;
+            // Reset all dots to grey and original size
+            allDots.forEach(dot => {
+                if (dot && dot.material) {
+                    dot.material.color.setHex(0x888888); // Grey
+                    dot.scale.setScalar(1.0); // Reset to original size
+                }
+            });
+            console.log('Water animation stopped');
+        }
+        
+        // Feature sidebar functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('featuresSidebar');
+            const willShow = !sidebar.classList.contains('show');
+            sidebar.classList.toggle('show');
+            // If we just hid the sidebar, clear highlights and stop rotation
+            if (!willShow) {
+                clearHighlights();
+                stopCameraRotation();
+                // Also collapse any open descriptions and remove active state
+                document.querySelectorAll('.feature-description').forEach(desc => desc.classList.remove('open'));
+                document.querySelectorAll('.feature-item').forEach(item => item.classList.remove('active'));
+            }
+        }
+        
+        function closeSidebar() {
+            const sidebar = document.getElementById('featuresSidebar');
+            sidebar.classList.remove('show');
+            // Close all feature descriptions when closing sidebar
+            document.querySelectorAll('.feature-description').forEach(desc => {
+                desc.classList.remove('open');
+            });
+            // Remove active class from all items
+            document.querySelectorAll('.feature-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // Clear all highlights when closing sidebar
+            clearHighlights();
+            // Stop camera rotation when closing sidebar
+            stopCameraRotation();
+        }
+        
+        // Function to create annotation lines for features
+        function createAnnotationLines() {
+            // Feature coordinates data - DO NOT CHANGE THESE COORDINATES
+            const featureCoordinates = {
+                // Feature 2 annotation removed as requested
+                // Add more features here as needed
+            };
+            
+            // Create annotation lines for each feature
+            Object.keys(featureCoordinates).forEach(featureNumber => {
+                const coordinates = featureCoordinates[featureNumber];
+                if (!coordinates || coordinates.length < 2) return;
+                
+                // Create a curved line following the coordinates
+                const curve = new THREE.CatmullRomCurve3(
+                    coordinates.map(coord => new THREE.Vector3(coord.x, coord.y, coord.z)),
+                    false // Don't close the curve
+                );
+                
+                // Create geometry for the line
+                const points = curve.getPoints(50); // 50 points for smooth curve
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                
+                // Create material for the annotation line
+                const material = new THREE.LineBasicMaterial({
+                    color: 0xffa500, // Pale orange for normal state
+                    linewidth: 3,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                
+                // Create the line
+                const line = new THREE.Line(geometry, material);
+                line.renderOrder = 1000; // Render on top
+                line.userData = {
+                    feature: parseInt(featureNumber),
+                    name: `Feature ${featureNumber} Annotation`,
+                    isAnnotation: true
+                };
+                
+                scene.add(line);
+                annotationLines.push(line);
+                
+                // Add feature number label
+                const labelGeometry = new THREE.SphereGeometry(0.02, 8, 6);
+                const labelMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xffa500, // Pale orange
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const label = new THREE.Mesh(labelGeometry, labelMaterial);
+                // Position label at the first coordinate
+                label.position.set(coordinates[0].x, coordinates[0].y, coordinates[0].z);
+                label.renderOrder = 1001;
+                label.userData = {
+                    feature: parseInt(featureNumber),
+                    name: `Feature ${featureNumber} Label`,
+                    isAnnotation: true
+                };
+                
+                scene.add(label);
+                annotationLines.push(label);
+            });
+            
+            console.log(`Created ${annotationLines.length} annotation elements`);
+        }
+        
+        // Function to highlight ONLY the selected feature (others stay green)
+        function highlightFeature(featureNumber) {
+            // Reset all feature-specific lines/labels to normal green
+            Object.values(featureAnnotations).forEach(entry => {
+                const lines = entry.lines && Array.isArray(entry.lines) ? entry.lines : (entry.line ? [entry.line] : []);
+                lines.forEach(l => l.material.color.setHex(0x00ff00));
+                const dots = entry.dots && Array.isArray(entry.dots) ? entry.dots : (entry.dot ? [entry.dot] : []);
+                dots.forEach(d => d.material.color.setHex(0x00ff00));
+                const labels = entry.labels && Array.isArray(entry.labels) ? entry.labels : (entry.label ? [entry.label] : []);
+                labels.forEach(lbl => {
+                    if (lbl && lbl.userData && lbl.userData.labelText) {
+                        const baseW = (lbl.material && lbl.material.map && lbl.material.map.image && lbl.material.map.image.width) || 256;
+                        const baseH = (lbl.material && lbl.material.map && lbl.material.map.image && lbl.material.map.image.height) || 64;
+                        const c = document.createElement('canvas');
+                        c.width = baseW; c.height = baseH;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = 'rgba(0,0,0,0.8)';
+                        ctx.fillRect(0, 0, c.width, c.height);
+                        ctx.fillStyle = '#00ff00';
+                        ctx.font = '24px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(lbl.userData.labelText, c.width/2, c.height/2 + 8);
+                        lbl.material.map = new THREE.CanvasTexture(c);
+                        lbl.material.color.setHex(0xffffff);
+                        lbl.material.needsUpdate = true;
+                    }
+                });
+            });
+            
+            // Highlight the chosen feature to orange
+            const selected = featureAnnotations[featureNumber];
+            if (selected) {
+                const lines = selected.lines && Array.isArray(selected.lines) ? selected.lines : (selected.line ? [selected.line] : []);
+                lines.forEach(l => l.material.color.setHex(0xffa500));
+                const dots = selected.dots && Array.isArray(selected.dots) ? selected.dots : (selected.dot ? [selected.dot] : []);
+                dots.forEach(d => d.material.color.setHex(0xffa500));
+                const labels = selected.labels && Array.isArray(selected.labels) ? selected.labels : (selected.label ? [selected.label] : []);
+                labels.forEach(lbl => {
+                    if (lbl && lbl.userData && lbl.userData.labelText) {
+                        const baseW = (lbl.material && lbl.material.map && lbl.material.map.image && lbl.material.map.image.width) || 256;
+                        const baseH = (lbl.material && lbl.material.map && lbl.material.map.image && lbl.material.map.image.height) || 64;
+                        const c = document.createElement('canvas');
+                        c.width = baseW; c.height = baseH;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = 'rgba(0,0,0,0.8)';
+                        ctx.fillRect(0, 0, c.width, c.height);
+                        ctx.fillStyle = '#ff9a00';
+                        ctx.font = '24px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(lbl.userData.labelText, c.width/2, c.height/2 + 8);
+                        lbl.material.map = new THREE.CanvasTexture(c);
+                        lbl.material.color.setHex(0xffffff);
+                        lbl.material.needsUpdate = true;
+                    }
+                });
+            }
+            
+            activeAnnotation = featureNumber;
+            isHighlighting = true;
+        }
+        
+        // Function to animate highlight dots
+        function animateHighlightDot(dot) {
+            const originalScale = dot.scale.clone();
+            const pulseSpeed = 0.02;
+            let time = 0;
+            
+            function pulse() {
+                if (dot.parent && isHighlighting) {
+                    time += pulseSpeed;
+                    const scale = 1 + Math.sin(time) * 0.3; // Pulse between 1.0 and 1.3
+                    dot.scale.setScalar(scale);
+                    requestAnimationFrame(pulse);
+                }
+            }
+            pulse();
+        }
+        
+        // Function to clear highlight and restore green
+        function clearHighlights() {
+            highlightDots.forEach(dot => { if (dot.parent) scene.remove(dot); });
+            highlightDots = [];
+            isHighlighting = false;
+            
+            // Set all feature-specific lines/dots back to green
+            Object.values(featureAnnotations).forEach(entry => {
+                if (entry.line) entry.line.material.color.setHex(0x00ff00);
+                if (entry.dot) entry.dot.material.color.setHex(0x00ff00);
+            });
+            
+            activeAnnotation = null;
+        }
+        
+        function showFeatureDetails(featureNumber) {
+            // Close all other descriptions first
+            document.querySelectorAll('.feature-description').forEach(desc => {
+                desc.classList.remove('open');
+            });
+            
+            // Get the specific description element for this feature
+            const targetDescription = document.querySelector(`.feature-description[data-feature="${featureNumber}"]`);
+            
+            if (!targetDescription) return;
+            
+            // Feature information data
+            const featureData = {
+                1: {
+                    title: "Screen & Trap",
+                    description: "The initial screening and trapping system removes large debris, solids, and floating materials from the wastewater before it enters the main treatment process. This component protects downstream equipment and improves overall system efficiency.",
+                    details: [
+                        "Removes large particles and debris",
+                        "Prevents clogging of downstream systems", 
+                        "Reduces maintenance requirements",
+                        "Improves treatment efficiency"
+                    ]
+                },
+                2: {
+                    title: "Basket Filter",
+                    description: "A basket-like filter system that captures medium-sized particles and contaminants. This filtration stage provides additional protection for the treatment system while being easily maintainable.",
+                    details: [
+                        "Captures medium-sized particles",
+                        "Easy to clean and maintain",
+                        "Prevents system clogging",
+                        "Extends equipment life"
+                    ]
+                },
+                3: {
+                    title: "Mesh Filter",
+                    description: "Fine mesh filtration system that removes smaller particles and suspended solids. This stage ensures cleaner water enters the biological treatment processes.",
+                    details: [
+                        "Fine particle removal",
+                        "Suspended solids reduction",
+                        "Pre-treatment for biological processes",
+                        "Improved water clarity"
+                    ]
+                },
+                4: {
+                    title: "Compact Evapotranspiration Treatment (CEvaT)",
+                    description: "An innovative treatment system using evapotranspiration principles. This technology combines evaporation and plant transpiration to treat wastewater efficiently in a compact design.",
+                    details: [
+                        "Innovative treatment stage",
+                        "Evaporation and transpiration process",
+                        "Compact design for space efficiency",
+                        "Natural treatment method",
+                        "Reduces water volume significantly"
+                    ]
+                },
+                5: {
+                    title: "Anaerobic Chamber",
+                    description: "An oxygen-free treatment chamber where anaerobic bacteria break down organic matter. This process produces biogas and reduces organic load before further treatment.",
+                    details: [
+                        "Oxygen-free environment",
+                        "Anaerobic bacterial treatment",
+                        "Biogas production",
+                        "Organic matter reduction",
+                        "Energy recovery potential"
+                    ]
+                },
+                6: {
+                    title: "Coarse Gravel Layer",
+                    description: "A layer of coarse gravel that provides structural support and initial filtration. This layer helps distribute water flow and supports the overlying treatment media.",
+                    details: [
+                        "Structural support",
+                        "Initial filtration",
+                        "Flow distribution",
+                        "Media support",
+                        "Drainage enhancement"
+                    ]
+                },
+                7: {
+                    title: "Medium Gravel Layer",
+                    description: "Medium-sized gravel that provides intermediate filtration and supports the finer treatment layers above. This layer balances filtration efficiency with flow rate.",
+                    details: [
+                        "Intermediate filtration",
+                        "Flow rate optimization",
+                        "Support for finer media",
+                        "Biological surface area",
+                        "Nutrient retention"
+                    ]
+                },
+                8: {
+                    title: "Vegetation & Soil",
+                    description: "Natural treatment layer combining vegetation and soil. Plants absorb nutrients and contaminants while soil provides additional filtration and biological treatment.",
+                    details: [
+                        "Natural nutrient uptake",
+                        "Biological treatment",
+                        "Soil filtration",
+                        "Aesthetic benefits",
+                        "Ecosystem support"
+                    ]
+                },
+                9: {
+                    title: "Subsurface Horizontal Flow (SSHF) Constructed Wetland",
+                    description: "A constructed wetland system with horizontal subsurface flow. This advanced treatment stage uses natural processes to remove remaining contaminants through plant and microbial action.",
+                    details: [
+                        "Horizontal subsurface flow",
+                        "Natural treatment processes",
+                        "Plant and microbial action",
+                        "Advanced contaminant removal",
+                        "Sustainable treatment method"
+                    ]
+                },
+                10: {
+                    title: "One-Flow Valves",
+                    description: "Control valves that regulate water flow through the system. These valves ensure proper flow distribution and prevent backflow, maintaining system efficiency.",
+                    details: [
+                        "Flow regulation",
+                        "Backflow prevention",
+                        "System control",
+                        "Efficiency maintenance",
+                        "Process optimization"
+                    ]
+                },
+                11: {
+                    title: "Chlorination Pump",
+                    description: "A chlorination system that doses sodium hypochlorite (NaOCl) for disinfection. This treatment stage ensures the water is safe for discharge or reuse.",
+                    details: [
+                        "Sodium hypochlorite dosing",
+                        "Disinfection stage",
+                        "Pathogen elimination",
+                        "Safe discharge preparation",
+                        "Reuse water treatment"
+                    ]
+                },
+                12: {
+                    title: "Storage Tank",
+                    description: "Final storage tank for treated water with integrated NaOCl dosing system. This tank holds the processed water before discharge or distribution, includes the final disinfection step where sodium hypochlorite is dosed, and ensures consistent water quality and availability.",
+                    details: [
+                        "Treated water storage with NaOCl dosing",
+                        "Final disinfection stage",
+                        "Quality consistency",
+                        "Distribution preparation",
+                        "System buffer and final water management"
+                    ]
+                }
+            };
+            
+            const feature = featureData[featureNumber];
+            if (feature) {
+                // Create the HTML content
+                const detailsList = feature.details.map(detail => `<li>${detail}</li>`).join('');
+                
+                targetDescription.innerHTML = `
+                    <h3>${feature.title}</h3>
+                    <p>${feature.description}</p>
+                    <div class="key-features">
+                        <h4>Key Features:</h4>
+                        <ul>${detailsList}</ul>
+                    </div>
+                `;
+                
+                // Add the open class to trigger the animation
+                setTimeout(() => {
+                    targetDescription.classList.add('open');
+                }, 10);
+            }
+        }
+        
+        console.log('Three.js version:', THREE.REVISION);
+        
+        // Global variables for transparency toggle
+        let fbxModel = null;
+        let originalMaterials = [];
+        let isTransparent = false;
+        
+        // Global variables for feature highlighting
+        let highlightDots = [];
+        let isHighlighting = false;
+        let annotationLines = [];
+        let activeAnnotation = null;
+        
+        // Global variables for water animation
+        let allDots = []; // Array to store all dots in sequence
+        let animationSpeed = 0.0375; // Speed of animation (0.75x of 0.05)
+        let currentDotIndex = 0;
+        let animationRunning = false;
+        let lastWaterAnimationTime = 0;
+        let waterAnimationInterval = 47; // Milliseconds between dot activations (0.7x of 33ms: 33/0.7 ≈ 47ms)
+        let maxActiveDots = 4; // Maximum number of dots that should be lit up at once
+        
+        // Global variables for camera rotation
+        let isCameraRotating = false;
+        let cameraRotationSpeed = 15; // Degrees per second (10x faster - constant speed)
+        let cameraRotationAngle = 0;
+        let cameraRotationRadius = 2; // Distance from target
+        let cameraRotationTarget = new THREE.Vector3(-0.006, 0.075, -0.235); // Green dot position
+        let originalCameraPosition = new THREE.Vector3();
+        let originalControlsTarget = new THREE.Vector3();
+        let lastRotationTime = 0;
+        
+        // Create scene
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000000);
+        
+        // Create camera
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(2, 1.5, 3); // Closer default position for better detail viewing
+        
+        // Create renderer
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+        console.log('Renderer created and added to DOM');
+        
+        // Global variables for clickable objects
+        let greenDot = null;
+        let greenDot3 = null;
+        let greenDot5 = null;
+        // Track feature-specific annotations (dot/line/label)
+        const featureAnnotations = {};
+        
+        // Add proper lighting for FBX materials
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(10, 10, 5);
+        directionalLight.castShadow = true;
+        scene.add(directionalLight);
+        
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+        scene.add(ambientLight);
+        
+        // Add additional lights for better visibility
+        const light2 = new THREE.DirectionalLight(0xffffff, 0.5);
+        light2.position.set(-10, 5, -5);
+        scene.add(light2);
+        
+        const light3 = new THREE.DirectionalLight(0xffffff, 0.3);
+        light3.position.set(0, -10, 0);
+        scene.add(light3);
+        
+        // Add controls with improved zoom settings
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        
+        // Improve zoom sensitivity and limits
+        controls.zoomSpeed = 2.0; // Increase zoom sensitivity (default is 1.0)
+        controls.minDistance = 0.01; // Allow getting extremely close to the model (removed limitation)
+        controls.maxDistance = 20; // Allow zooming out further if needed
+        controls.enableZoom = true;
+        
+        // Improve pan sensitivity
+        controls.panSpeed = 1.0; // Increase pan sensitivity (default is 1.0)
+        controls.enablePan = true;
+        
+        // Improve rotation sensitivity
+        controls.rotateSpeed = 1.0; // Increase rotation sensitivity (default is 1.0)
+        controls.enableRotate = true;
+
+        // Transform controls for movable yellow dot
+        const transformControls = new THREE.TransformControls(camera, renderer.domElement);
+        transformControls.setMode('translate');
+        transformControls.size = 0.75;
+        transformControls.addEventListener('mouseDown', () => controls.enabled = false);
+        transformControls.addEventListener('mouseUp', () => controls.enabled = true);
+        scene.add(transformControls);
+        
+        // Raycaster for mouse interactions with annotations
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        
+        // Mouse click handler for annotations
+        function onMouseClick(event) {
+            // Calculate mouse position in normalized device coordinates
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            
+            // Update the picking ray with the camera and mouse position
+            raycaster.setFromCamera(mouse, camera);
+            
+            // Calculate objects intersecting the picking ray (annotations and green dot)
+            const allClickableObjects = [...annotationLines];
+            if (greenDot) {
+                allClickableObjects.push(greenDot);
+            }
+            const intersects = raycaster.intersectObjects(allClickableObjects);
+            
+            if (intersects.length > 0) {
+                const clickedObject = intersects[0].object;
+                console.log('Clicked object:', clickedObject.userData); // Debug log
+                if (clickedObject.userData.isAnnotation || clickedObject.userData.isGreenDot) {
+                    const featureNumber = clickedObject.userData.feature;
+                    console.log(`Clicked ${clickedObject.userData.isGreenDot ? 'green dot' : 'annotation'} for feature ${featureNumber}`);
+                    
+                    // Open sidebar and show feature details
+                    const sidebar = document.getElementById('featuresSidebar');
+                    console.log('Sidebar found:', sidebar); // Debug log
+                    if (!sidebar.classList.contains('show')) {
+                        console.log('Opening sidebar...'); // Debug log
+                        toggleSidebar();
+                    }
+                    
+                    // Find and click the corresponding feature item
+                    const featureItem = document.querySelector(`.feature-item[data-feature="${featureNumber}"]`);
+                    console.log('Feature item found:', featureItem); // Debug log
+                    if (featureItem) {
+                        console.log('Clicking feature item...'); // Debug log
+                        featureItem.click();
+                    } else {
+                        console.log('Feature item not found for feature:', featureNumber);
+                    }
+                }
+            }
+        }
+        
+        // Add mouse click listener (disabled per request)
+        // renderer.domElement.addEventListener('click', onMouseClick);
+        
+        // Function to update camera info display
+        function updateCameraInfo() {
+            const zoomLevel = document.getElementById('zoomLevel');
+            const cameraDistance = document.getElementById('cameraDistance');
+            const cameraPosition = document.getElementById('cameraPosition');
+            
+            if (zoomLevel && cameraDistance && cameraPosition) {
+                // Calculate distance from camera to origin
+                const distance = camera.position.length();
+                
+                // Calculate zoom level (inverse of distance, normalized)
+                const zoom = (10 / distance).toFixed(2);
+                
+                zoomLevel.textContent = zoom;
+                cameraDistance.textContent = distance.toFixed(2);
+                cameraPosition.textContent = `${camera.position.x.toFixed(2)}, ${camera.position.y.toFixed(2)}, ${camera.position.z.toFixed(2)}`;
+            }
+        }
+        
+        // Function to start camera rotation around green dot
+        function startCameraRotation() {
+            if (isCameraRotating) return;
+            
+            // Store original camera position and controls target
+            originalCameraPosition.copy(camera.position);
+            originalControlsTarget.copy(controls.target);
+            
+            // Set camera rotation parameters
+            isCameraRotating = true;
+            cameraRotationAngle = 0;
+            cameraRotationRadius = 0.4; // Zoom level 25 equivalent (10/25 = 0.4)
+            lastRotationTime = 0; // Reset time tracking
+            
+            // Disable controls during rotation
+            controls.enabled = false;
+            
+            // Show camera status indicator
+            const cameraStatus = document.getElementById('cameraStatus');
+            if (cameraStatus) {
+                cameraStatus.style.display = 'block';
+            }
+            
+            console.log('Camera rotation started around green dot');
+        }
+        
+        // Function to stop camera rotation
+        function stopCameraRotation() {
+            if (!isCameraRotating) return;
+            
+            isCameraRotating = false;
+            
+            // Re-enable controls
+            controls.enabled = true;
+            
+            // Hide camera status indicator
+            const cameraStatus = document.getElementById('cameraStatus');
+            if (cameraStatus) {
+                cameraStatus.style.display = 'none';
+            }
+            
+            console.log('Camera rotation stopped');
+        }
+
+        // Stop rotation on any user interaction with the canvas
+        function attachInteractionInterrupters() {
+            const stopOnInteract = () => stopCameraRotation();
+            renderer.domElement.addEventListener('pointerdown', stopOnInteract);
+            renderer.domElement.addEventListener('wheel', stopOnInteract, { passive: true });
+            renderer.domElement.addEventListener('touchstart', stopOnInteract, { passive: true });
+        }
+        
+        // Function to update camera rotation
+        function updateCameraRotation() {
+            if (!isCameraRotating) return;
+            
+            // Get current time
+            const currentTime = Date.now();
+            
+            // Initialize last rotation time if not set
+            if (lastRotationTime === 0) {
+                lastRotationTime = currentTime;
+                return;
+            }
+            
+            // Calculate time delta in seconds
+            const deltaTime = (currentTime - lastRotationTime) / 1000;
+            lastRotationTime = currentTime;
+            
+            // Update rotation angle based on time (constant speed)
+            cameraRotationAngle += cameraRotationSpeed * deltaTime;
+
+            // If completed a full rotation (>= 360 deg), advance to next dot for features with multiple dots
+            if (cameraRotationAngle >= 360) {
+                cameraRotationAngle -= 360;
+                // If the current target belongs to a feature with multiple dots, cycle
+                const activeFeature = activeAnnotation;
+                if (activeFeature && featureAnnotations[activeFeature] && featureAnnotations[activeFeature].dots && featureAnnotations[activeFeature].dots.length > 1) {
+                    const entry = featureAnnotations[activeFeature];
+                    entry.activeDotIndex = (entry.activeDotIndex + 1) % entry.dots.length;
+                    const nextDot = entry.dots[entry.activeDotIndex];
+                    if (nextDot) {
+                        cameraRotationTarget.copy(nextDot.position);
+                    }
+                }
+            }
+            
+            // Convert to radians for trigonometric functions
+            const angleInRadians = (cameraRotationAngle * Math.PI) / 180;
+            
+            // Calculate new camera position in a circle around the target
+            const x = cameraRotationTarget.x + cameraRotationRadius * Math.cos(angleInRadians);
+            const y = cameraRotationTarget.y + 0.2; // Slightly above the target
+            const z = cameraRotationTarget.z + cameraRotationRadius * Math.sin(angleInRadians);
+            
+            // Update camera position
+            camera.position.set(x, y, z);
+            camera.lookAt(cameraRotationTarget);
+            
+            // Update controls target
+            controls.target.copy(cameraRotationTarget);
+            controls.update();
+        }
+        
+        // Simple animation
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Update camera rotation if active
+            updateCameraRotation();
+            
+            // Only update controls if not rotating
+            if (!isCameraRotating) {
+                controls.update();
+            }
+            
+            // Update camera info display
+            updateCameraInfo();
+            
+            // Run water animation
+            animateWaterFlow();
+            
+            renderer.render(scene, camera);
+        }
+        
+        console.log('Starting animation...');
+        animate();
+        attachInteractionInterrupters();
+        
+        // Load FBX
+        console.log('Starting FBX load...');
+        updateProgress(10, 'Initializing FBX loader...');
+        
+        const loader = new THREE.FBXLoader();
+        loader.load('./model.fbx', (fbx) => {
+            console.log('FBX loaded successfully:', fbx);
+            console.log('FBX children count:', fbx.children.length);
+            
+            // Store reference to FBX model for transparency toggle
+            fbxModel = fbx;
+            
+            // Use exact scaling from index_clean.html
+            fbx.scale.set(0.1, 0.1, 0.1); // Larger scale
+            scene.add(fbx);
+            
+            // Calculate bounding box and center the camera
+            const box = new THREE.Box3().setFromObject(fbx);
+            console.log('FBX bounding box:', box);
+            console.log('FBX size:', box.getSize(new THREE.Vector3()));
+            
+            if (box.isEmpty() === false) {
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                console.log('FBX center:', center);
+                console.log('FBX size:', size);
+                
+                // Position camera closer for better detail viewing
+                const maxDimension = Math.max(size.x, size.y, size.z);
+                const distance = maxDimension * 1.5; // Closer than before
+                
+                camera.position.set(
+                    center.x + distance * 0.7, 
+                    center.y + distance * 0.5, 
+                    center.z + distance * 0.7
+                );
+                camera.lookAt(center);
+                
+                // Update controls target to the model center
+                controls.target.copy(center);
+                controls.update();
+            }
+            
+            // Info text removed as requested
+            
+            // Create annotation lines after FBX is loaded
+            createAnnotationLines();
+            
+            // Hide loading screen
+            updateProgress(100, 'Complete!');
+            setTimeout(() => {
+                hideLoadingScreen();
+                
+                // Add event listeners for control buttons
+                const toggleBtn = document.getElementById('toggleBtn');
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', toggleTransparency);
+                }
+                
+                // Add event listeners for features sidebar
+                const featuresBtn = document.getElementById('featuresBtn');
+                const closeSidebarBtn = document.getElementById('closeSidebar');
+                const featureItems = document.querySelectorAll('.feature-item');
+                
+                if (featuresBtn) {
+                    featuresBtn.addEventListener('click', toggleSidebar);
+                }
+                
+                if (closeSidebarBtn) {
+                    closeSidebarBtn.addEventListener('click', closeSidebar);
+                }
+                
+                // Add click listeners to feature items
+                featureItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        const featureNumber = parseInt(item.getAttribute('data-feature'));
+                        const targetDescription = item.querySelector('.feature-description');
+                        
+                        // Check if this description is already open
+                        const isCurrentlyOpen = targetDescription.classList.contains('open');
+                        
+                        // Remove active class from all items
+                        featureItems.forEach(i => i.classList.remove('active'));
+                        
+                        // Close all descriptions first
+                        document.querySelectorAll('.feature-description').forEach(desc => {
+                            desc.classList.remove('open');
+                        });
+                        
+                        // If the item was already open, we're collapsing it: clear highlight and stop rotation
+                        if (isCurrentlyOpen) {
+                            clearHighlights();
+                            stopCameraRotation();
+                            return;
+                        }
+                        
+                        // Open it and add active class
+                        item.classList.add('active');
+                        showFeatureDetails(featureNumber);
+                        
+                        // Always highlight the selected feature (2, 3, and others)
+                        highlightFeature(featureNumber);
+                        
+                        // Additionally start auto-rotation for any feature that has a registered dot
+                        stopCameraRotation();
+                        const entry = featureAnnotations[featureNumber];
+                        if (entry && entry.dot) {
+                            cameraRotationTarget.copy(entry.dot.position);
+                            startCameraRotation();
+                        }
+                    });
+                });
+                
+                // Start water animation by default (no button needed)
+                startWaterAnimation();
+            }, 500);
+            
+            // Add pink dots from coordinates (exact from index_clean.html)
+            const pinkDotCoordinates = [
+                { x: 0.22, y: 0.14, z: -0.24, point: 1 },
+                { x: 0.047, y: 0.033, z: -0.238, point: 2 },
+                { x: 0.035, y: 0.033, z: -0.238, point: 3 },
+                { x: -0.113, y: 0.023, z: -0.238, point: 4 },
+                { x: -0.113, y: 0.084, z: -0.238, point: 5 },
+                { x: -0.113, y: 0.084, z: -0.231, point: 6 },
+                { x: -0.211, y: 0.023, z: -0.231, point: 7 },
+                { x: -0.24, y: 0.012, z: -0.231, point: 8 },
+                { x: -0.345, y: 0.012, z: -0.231, point: 9 },
+                { x: -0.345, y: 0.041, z: -0.231, point: 10 },
+                { x: -0.684, y: 0.041, z: -0.231, point: 11 },
+                { x: -0.684, y: 0.041, z: -0.06, point: 12 },
+                { x: -0.684, y: 0.186, z: -0.06, point: 13 },
+                { x: -0.733, y: 0.186, z: -0.06, point: 14 },
+                { x: -1.041, y: -0.021, z: -0.06, point: 15 },
+                { x: -1.43, y: -0.021, z: -0.06, point: 16 },
+                { x: -1.43, y: -0.156, z: -0.06, point: 17 },
+                { x: -1.53, y: -0.156, z: -0.06, point: 18 },
+                { x: -1.68, y: 0, z: -0.06, point: 19 },
+                { x: -1.68, y: -0.16, z: -0.06, point: 20 },
+                { x: -2.37, y: -0.16, z: -0.06, point: 21 },
+                { x: -2.51, y: -0.01, z: -0.06, point: 22 },
+                { x: -2.51, y: -0.16, z: -0.06, point: 23 },
+                { x: -3.05, y: -0.16, z: -0.06, point: 24 },
+                { x: -3.05, y: -0.16, z: 0, point: 25 },
+                { x: -3.05, y: -0.138, z: 0, point: 26 },
+                { x: -3.32, y: -0.138, z: 0, point: 27 },
+                { x: -3.32, y: -0.053, z: 0, point: 28 },
+                { x: -3.53, y: -0.17, z: 0, point: 29 },
+                { x: -3.63, y: -0.17, z: 0, point: 30 },
+                { x: -3.63, y: -0.148, z: 0, point: 31 },
+                { x: -3.8, y: -0.219, z: 0, point: 32 },
+                { x: -3.95, y: -0.219, z: 0, point: 33 }
+            ];
+            
+            // Create all dots in proper sequential order along the path
+            // First, calculate all distances to determine appropriate spacing
+            const distances = [];
+            for (let i = 0; i < pinkDotCoordinates.length - 1; i++) {
+                const currentPoint = pinkDotCoordinates[i];
+                const nextPoint = pinkDotCoordinates[i + 1];
+                
+                const distance = Math.sqrt(
+                    Math.pow(nextPoint.x - currentPoint.x, 2) +
+                    Math.pow(nextPoint.y - currentPoint.y, 2) +
+                    Math.pow(nextPoint.z - currentPoint.z, 2)
+                );
+                distances.push(distance);
+            }
+            
+            // Calculate average distance and determine consistent spacing
+            const averageDistance = distances.reduce((sum, dist) => sum + dist, 0) / distances.length;
+            const targetSpacing = averageDistance * 0.15; // 15% of average distance between points
+            console.log(`Average distance between points: ${averageDistance.toFixed(4)}`);
+            console.log(`Target dot spacing: ${targetSpacing.toFixed(4)}`);
+            
+            // Create all dots in sequential order along the path
+            for (let i = 0; i < pinkDotCoordinates.length; i++) {
+                const currentPoint = pinkDotCoordinates[i];
+                
+                // Add the main point dot
+                const dotGeometry = new THREE.SphereGeometry(0.0025, 8, 6);
+                const dotMaterial = new THREE.MeshBasicMaterial({ 
+                    color: 0x888888, // Grey color
+                    transparent: false,
+                    opacity: 1.0
+                });
+                
+                const dot = new THREE.Mesh(dotGeometry, dotMaterial);
+                dot.position.set(currentPoint.x, currentPoint.y, currentPoint.z);
+                dot.renderOrder = 999; // Render on top
+                dot.frustumCulled = false;
+                dot.userData = { 
+                    point: currentPoint.point, 
+                    name: `Point ${currentPoint.point}`,
+                    isMainPoint: true
+                };
+                
+                scene.add(dot);
+                allDots.push(dot); // Add to animation array in sequence
+                console.log(`Point ${currentPoint.point} (Main dot) added at (${currentPoint.x}, ${currentPoint.y}, ${currentPoint.z})`);
+                
+                // Add connecting dots to the next point (if not the last point)
+                if (i < pinkDotCoordinates.length - 1) {
+                    const nextPoint = pinkDotCoordinates[i + 1];
+                    const distance = distances[i];
+                    
+                    // Calculate number of connecting dots based on consistent spacing
+                    const numConnectingDots = Math.max(1, Math.floor(distance / targetSpacing));
+                    const step = 1 / (numConnectingDots + 1); // +1 to avoid overlapping with main dots
+                    
+                    for (let j = 1; j <= numConnectingDots; j++) {
+                        const t = step * j; // Interpolation parameter (0 to 1)
+                        
+                        // Linear interpolation between current and next point
+                        const x = currentPoint.x + (nextPoint.x - currentPoint.x) * t;
+                        const y = currentPoint.y + (nextPoint.y - currentPoint.y) * t;
+                        const z = currentPoint.z + (nextPoint.z - currentPoint.z) * t;
+                        
+                        // Create connecting grey dot
+                        const connectingDotGeometry = new THREE.SphereGeometry(0.0025, 8, 6); // Same diameter
+                        const connectingDotMaterial = new THREE.MeshBasicMaterial({ 
+                            color: 0x888888, // Grey color
+                            transparent: false,
+                            opacity: 1.0
+                        });
+                        
+                        const connectingDot = new THREE.Mesh(connectingDotGeometry, connectingDotMaterial);
+                        connectingDot.position.set(x, y, z);
+                        connectingDot.renderOrder = 998; // Render below main dots
+                        connectingDot.frustumCulled = false;
+                        connectingDot.userData = { 
+                            connection: `${currentPoint.point}-${nextPoint.point}`, 
+                            index: j,
+                            name: `Connection ${currentPoint.point}-${nextPoint.point} (${j})`,
+                            isMainPoint: false
+                        };
+                        
+                        scene.add(connectingDot);
+                        allDots.push(connectingDot); // Add to animation array in sequence
+                    }
+                    
+                    console.log(`Connected points ${currentPoint.point} to ${nextPoint.point} (distance: ${distance.toFixed(4)}) with ${numConnectingDots} connecting dots`);
+                }
+            }
+            
+            // Yellow debug dot and coordinate inputs removed for production
+
+            // Add green dot for Feature 2 - Basket Filter
+            const greenDotGeometry = new THREE.SphereGeometry(0.0025, 16, 12);
+            const greenDotMaterial = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            greenDot = new THREE.Mesh(greenDotGeometry, greenDotMaterial);
+            greenDot.position.set(-0.000, 0.080, -0.229); // Updated coordinates from image
+            greenDot.renderOrder = 1000;
+            greenDot.frustumCulled = false;
+            greenDot.userData = { 
+                feature: 2, 
+                name: "Basket Filter",
+                isGreenDot: true
+            }; // Label for future use
+            scene.add(greenDot);
+            
+            // Create green line for basket filter annotation
+            const lineGeometry = new THREE.BufferGeometry();
+            const startPoint = new THREE.Vector3(-0.000, 0.080, -0.229); // Green dot position
+            const endPoint = new THREE.Vector3(-0.000, 0.155, -0.304); // 45° angle, length 0.15 in +y,-z direction
+            const linePoints = [startPoint, endPoint];
+            lineGeometry.setFromPoints(linePoints);
+            
+            const lineMaterial = new THREE.LineBasicMaterial({ 
+                color: 0x00ff00, 
+                linewidth: 0.00125 // 1/2 of green dot diameter (0.0025)
+            });
+            const basketFilterLine = new THREE.Line(lineGeometry, lineMaterial);
+            basketFilterLine.userData = { 
+                feature: 2, 
+                name: "Basket Filter Line",
+                isAnnotation: true
+            };
+            scene.add(basketFilterLine);
+            // Make line clickable
+            if (typeof annotationLines !== 'undefined') {
+                annotationLines.push(basketFilterLine);
+            }
+            // Register feature 2 line
+            featureAnnotations[2] = featureAnnotations[2] || {};
+            featureAnnotations[2].line = basketFilterLine;
+            
+            // Create annotation text "Basket like filter"
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 256;
+            canvas.height = 64;
+            context.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = '#00ff00';
+            context.font = '24px Arial';
+            context.textAlign = 'center';
+            context.fillText('Basket like filter', canvas.width / 2, canvas.height / 2 + 8);
+            
+            const texture = new THREE.CanvasTexture(canvas);
+            const spriteMaterial = new THREE.SpriteMaterial({ map: texture, depthTest: false, depthWrite: false });
+            const annotationSprite = new THREE.Sprite(spriteMaterial);
+            annotationSprite.position.set(-0.000, 0.175, -0.314); // Slightly offset from line end
+            annotationSprite.scale.set(0.1, 0.025, 1);
+            annotationSprite.userData = { 
+                feature: 2, 
+                name: "Basket Filter Annotation",
+                isAnnotation: true,
+                labelText: 'Basket like filter'
+            };
+            scene.add(annotationSprite);
+            annotationSprite.renderOrder = 2000;
+            // Make label clickable
+            if (typeof annotationLines !== 'undefined') {
+                annotationLines.push(annotationSprite);
+            }
+            // Register feature 2 label and dot
+            featureAnnotations[2] = featureAnnotations[2] || {};
+            featureAnnotations[2].label = annotationSprite;
+            featureAnnotations[2].dot = greenDot;
+            // Initialize multi-dot support for feature 2
+            featureAnnotations[2].dots = featureAnnotations[2].dots || [greenDot];
+            featureAnnotations[2].activeDotIndex = featureAnnotations[2].activeDotIndex || 0;
+            
+            console.log('Green dot (Feature 2 - Basket Filter) added at coordinates (-0.000, 0.080, -0.229)');
+            console.log('Basket filter annotation line and text created');
+
+            // Add additional green dot for Feature 2 (alternate viewpoint)
+            const greenDot2bGeometry = new THREE.SphereGeometry(0.0025, 16, 12);
+            const greenDot2bMaterial = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const greenDot2b = new THREE.Mesh(greenDot2bGeometry, greenDot2bMaterial);
+            greenDot2b.position.set(-3.546, -0.154, 0.024);
+            greenDot2b.renderOrder = 1000;
+            greenDot2b.frustumCulled = false;
+            greenDot2b.userData = { feature: 2, name: 'Basket Filter (Alt)', isGreenDot: true };
+            scene.add(greenDot2b);
+            featureAnnotations[2].dots.push(greenDot2b);
+
+            // Annotation line for the alternate Basket Filter dot (45° +y,-z, length 0.15)
+            const f2bLineGeom = new THREE.BufferGeometry();
+            const f2bStart = new THREE.Vector3(-3.546, -0.154, 0.024);
+            const d45f2 = 0.15 / Math.sqrt(2);
+            const f2bEnd = new THREE.Vector3(f2bStart.x, f2bStart.y + d45f2, f2bStart.z - d45f2);
+            f2bLineGeom.setFromPoints([f2bStart, f2bEnd]);
+            const f2bLineMat = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 0.00125 });
+            const f2bLine = new THREE.Line(f2bLineGeom, f2bLineMat);
+            f2bLine.userData = { feature: 2, name: 'Basket Filter Line (Alt)', isAnnotation: true };
+            scene.add(f2bLine);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f2bLine);
+
+            // Annotation label for the alternate dot
+            const f2bCanvas = document.createElement('canvas');
+            const f2bCtx = f2bCanvas.getContext('2d');
+            f2bCanvas.width = 256; f2bCanvas.height = 64;
+            f2bCtx.fillStyle = 'rgba(0,0,0,0.8)';
+            f2bCtx.fillRect(0, 0, f2bCanvas.width, f2bCanvas.height);
+            f2bCtx.fillStyle = '#00ff00';
+            f2bCtx.font = '24px Arial';
+            f2bCtx.textAlign = 'center';
+            f2bCtx.fillText('Basket like filter', f2bCanvas.width/2, f2bCanvas.height/2 + 8);
+            const f2bTex = new THREE.CanvasTexture(f2bCanvas);
+            const f2bLabelMat = new THREE.SpriteMaterial({ map: f2bTex, depthTest: false, depthWrite: false });
+            const f2bLabel = new THREE.Sprite(f2bLabelMat);
+            f2bLabel.position.set(f2bEnd.x, f2bEnd.y + 0.02, f2bEnd.z - 0.02);
+            f2bLabel.scale.set(0.16, 0.03, 1);
+            f2bLabel.userData = { feature: 2, name: 'Basket Filter Annotation (Alt)', isAnnotation: true, labelText: 'Basket like filter' };
+            f2bLabel.renderOrder = 2000;
+            scene.add(f2bLabel);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f2bLabel);
+
+            // Register alternate line/label in arrays for feature 2
+            featureAnnotations[2].lines = featureAnnotations[2].lines || [basketFilterLine];
+            featureAnnotations[2].lines.push(f2bLine);
+            featureAnnotations[2].labels = featureAnnotations[2].labels || [annotationSprite];
+            featureAnnotations[2].labels.push(f2bLabel);
+
+            // Add green dot for Feature 3 - Mesh
+            const greenDot3Geometry = new THREE.SphereGeometry(0.0025, 16, 12);
+            const greenDot3Material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            greenDot3 = new THREE.Mesh(greenDot3Geometry, greenDot3Material);
+            greenDot3.position.set(-0.072, 0.077, -0.240);
+            greenDot3.renderOrder = 1000;
+            greenDot3.frustumCulled = false;
+            greenDot3.userData = {
+                feature: 3,
+                name: "Mesh",
+                isGreenDot: true
+            };
+            scene.add(greenDot3);
+            // Register feature 3 dot
+            featureAnnotations[3] = featureAnnotations[3] || {};
+            featureAnnotations[3].dot = greenDot3;
+
+            // Create green line for mesh annotation at 45° in +y,-z with length 0.15
+            const meshLineGeometry = new THREE.BufferGeometry();
+            const meshStart = new THREE.Vector3(-0.072, 0.077, -0.240);
+            const delta = 0.15 / Math.sqrt(2); // 45° components
+            const meshEnd = new THREE.Vector3(meshStart.x, meshStart.y + delta, meshStart.z - delta);
+            meshLineGeometry.setFromPoints([meshStart, meshEnd]);
+            const meshLineMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 0.00125 });
+            const meshLine = new THREE.Line(meshLineGeometry, meshLineMaterial);
+            meshLine.userData = {
+                feature: 3,
+                name: "Mesh Line",
+                isAnnotation: true
+            };
+            scene.add(meshLine);
+            if (typeof annotationLines !== 'undefined') {
+                annotationLines.push(meshLine);
+            }
+            // Register feature 3 line
+            featureAnnotations[3] = featureAnnotations[3] || {};
+            featureAnnotations[3].line = meshLine;
+
+            // Create annotation text "Mesh"
+            const meshCanvas = document.createElement('canvas');
+            const meshCtx = meshCanvas.getContext('2d');
+            meshCanvas.width = 256;
+            meshCanvas.height = 64;
+            meshCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            meshCtx.fillRect(0, 0, meshCanvas.width, meshCanvas.height);
+            meshCtx.fillStyle = '#00ff00';
+            meshCtx.font = '24px Arial';
+            meshCtx.textAlign = 'center';
+            meshCtx.fillText('Mesh', meshCanvas.width / 2, meshCanvas.height / 2 + 8);
+            const meshTexture = new THREE.CanvasTexture(meshCanvas);
+            const meshLabelMaterial = new THREE.SpriteMaterial({ map: meshTexture, depthTest: false, depthWrite: false });
+            const meshLabel = new THREE.Sprite(meshLabelMaterial);
+            meshLabel.renderOrder = 2000;
+            // Place label a bit beyond the line end along the same direction
+            meshLabel.position.set(meshEnd.x, meshEnd.y + 0.02, meshEnd.z - 0.02);
+            meshLabel.scale.set(0.1, 0.025, 1);
+            meshLabel.userData = {
+                feature: 3,
+                name: 'Mesh Annotation',
+                isAnnotation: true,
+                labelText: 'Mesh'
+            };
+            scene.add(meshLabel);
+            if (typeof annotationLines !== 'undefined') {
+                annotationLines.push(meshLabel);
+            }
+            // Register feature 3 label
+            featureAnnotations[3] = featureAnnotations[3] || {};
+            featureAnnotations[3].label = meshLabel;
+
+            // Add green dot for Feature 5 - Anaerobic Chamber
+            const greenDot5Geometry = new THREE.SphereGeometry(0.0025, 16, 12);
+            const greenDot5Material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            greenDot5 = new THREE.Mesh(greenDot5Geometry, greenDot5Material);
+            greenDot5.position.set(-0.506, 0.065, -0.194);
+            greenDot5.renderOrder = 1000;
+            greenDot5.frustumCulled = false;
+            greenDot5.userData = {
+                feature: 5,
+                name: "Anaerobic Chamber",
+                isGreenDot: true
+            };
+            scene.add(greenDot5);
+
+            // Create green line for feature 5 at 45° in +y,-z, length 0.15
+            const f5LineGeometry = new THREE.BufferGeometry();
+            const f5Start = new THREE.Vector3(-0.506, 0.065, -0.194);
+            const f45 = 0.15 / Math.sqrt(2);
+            const f5End = new THREE.Vector3(f5Start.x, f5Start.y + f45, f5Start.z - f45);
+            f5LineGeometry.setFromPoints([f5Start, f5End]);
+            const f5LineMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 0.00125 });
+            const f5Line = new THREE.Line(f5LineGeometry, f5LineMaterial);
+            f5Line.userData = { feature: 5, name: "Anaerobic Chamber Line", isAnnotation: true };
+            scene.add(f5Line);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f5Line);
+
+            // Create label sprite for feature 5
+            const f5Canvas = document.createElement('canvas');
+            const f5Ctx = f5Canvas.getContext('2d');
+            f5Canvas.width = 256; f5Canvas.height = 64;
+            f5Ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            f5Ctx.fillRect(0, 0, f5Canvas.width, f5Canvas.height);
+            f5Ctx.fillStyle = '#00ff00';
+            f5Ctx.font = '24px Arial';
+            f5Ctx.textAlign = 'center';
+            f5Ctx.fillText('Anaerobic Chamber', f5Canvas.width/2, f5Canvas.height/2 + 8);
+            const f5Texture = new THREE.CanvasTexture(f5Canvas);
+            const f5LabelMat = new THREE.SpriteMaterial({ map: f5Texture, depthTest: false, depthWrite: false });
+            const f5Label = new THREE.Sprite(f5LabelMat);
+            f5Label.position.set(f5End.x, f5End.y + 0.02, f5End.z - 0.02);
+            f5Label.scale.set(0.16, 0.03, 1);
+            f5Label.userData = { feature: 5, name: 'Anaerobic Chamber Annotation', isAnnotation: true, labelText: 'Anaerobic Chamber' };
+            scene.add(f5Label);
+            f5Label.renderOrder = 2000;
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f5Label);
+
+            // Register feature 5 objects
+            featureAnnotations[5] = { dot: greenDot5, line: f5Line, label: f5Label };
+
+            // Add green dot for Feature 6 - Coarse gravel
+            const greenDot6Geometry = new THREE.SphereGeometry(0.0025, 16, 12);
+            const greenDot6Material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const greenDot6 = new THREE.Mesh(greenDot6Geometry, greenDot6Material);
+            greenDot6.position.set(-0.342, 0.028, 0.470);
+            greenDot6.renderOrder = 1000;
+            greenDot6.frustumCulled = false;
+            greenDot6.userData = { feature: 6, name: 'Coarse gravel', isGreenDot: true };
+            scene.add(greenDot6);
+
+            // Line for feature 6 at 45° (+y,-z) length 0.15
+            const f6LineGeometry = new THREE.BufferGeometry();
+            const f6Start = new THREE.Vector3(-0.342, 0.028, 0.470);
+            const d45 = 0.15 / Math.sqrt(2);
+            const f6End = new THREE.Vector3(f6Start.x, f6Start.y + d45, f6Start.z - d45);
+            f6LineGeometry.setFromPoints([f6Start, f6End]);
+            const f6LineMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 0.00125 });
+            const f6Line = new THREE.Line(f6LineGeometry, f6LineMaterial);
+            f6Line.userData = { feature: 6, name: 'Coarse gravel Line', isAnnotation: true };
+            scene.add(f6Line);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f6Line);
+
+            // Label for feature 6
+            const f6Canvas = document.createElement('canvas');
+            const f6Ctx = f6Canvas.getContext('2d');
+            f6Canvas.width = 256; f6Canvas.height = 64;
+            f6Ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            f6Ctx.fillRect(0, 0, f6Canvas.width, f6Canvas.height);
+            f6Ctx.fillStyle = '#00ff00';
+            f6Ctx.font = '24px Arial';
+            f6Ctx.textAlign = 'center';
+            f6Ctx.fillText('Coarse gravel', f6Canvas.width/2, f6Canvas.height/2 + 8);
+            const f6Texture = new THREE.CanvasTexture(f6Canvas);
+            const f6LabelMat = new THREE.SpriteMaterial({ map: f6Texture, depthTest: false, depthWrite: false });
+            const f6Label = new THREE.Sprite(f6LabelMat);
+            f6Label.position.set(f6End.x, f6End.y + 0.02, f6End.z - 0.02);
+            f6Label.scale.set(0.14, 0.03, 1);
+            f6Label.userData = { feature: 6, name: 'Coarse gravel Annotation', isAnnotation: true, labelText: 'Coarse gravel' };
+            f6Label.renderOrder = 2000;
+            scene.add(f6Label);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f6Label);
+
+            // Register feature 6
+            featureAnnotations[6] = { dot: greenDot6, line: f6Line, label: f6Label };
+
+            // Add green dot for Feature 7 - Medium gravel
+            const greenDot7Geometry = new THREE.SphereGeometry(0.0025, 16, 12);
+            const greenDot7Material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const greenDot7 = new THREE.Mesh(greenDot7Geometry, greenDot7Material);
+            greenDot7.position.set(-0.348, 0.241, 0.520);
+            greenDot7.renderOrder = 1000;
+            greenDot7.frustumCulled = false;
+            greenDot7.userData = { feature: 7, name: 'Medium gravel', isGreenDot: true };
+            scene.add(greenDot7);
+
+            // Line for feature 7 at 45° (+y,-z), length 0.15
+            const f7LineGeometry = new THREE.BufferGeometry();
+            const f7Start = new THREE.Vector3(-0.348, 0.241, 0.520);
+            const d45_7 = 0.15 / Math.sqrt(2);
+            const f7End = new THREE.Vector3(f7Start.x, f7Start.y + d45_7, f7Start.z - d45_7);
+            f7LineGeometry.setFromPoints([f7Start, f7End]);
+            const f7LineMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 0.00125 });
+            const f7Line = new THREE.Line(f7LineGeometry, f7LineMaterial);
+            f7Line.userData = { feature: 7, name: 'Medium gravel Line', isAnnotation: true };
+            scene.add(f7Line);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f7Line);
+
+            // Label for feature 7
+            const f7Canvas = document.createElement('canvas');
+            const f7Ctx = f7Canvas.getContext('2d');
+            f7Canvas.width = 256; f7Canvas.height = 64;
+            f7Ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            f7Ctx.fillRect(0, 0, f7Canvas.width, f7Canvas.height);
+            f7Ctx.fillStyle = '#00ff00';
+            f7Ctx.font = '24px Arial';
+            f7Ctx.textAlign = 'center';
+            f7Ctx.fillText('Medium gravel', f7Canvas.width/2, f7Canvas.height/2 + 8);
+            const f7Texture = new THREE.CanvasTexture(f7Canvas);
+            const f7LabelMat = new THREE.SpriteMaterial({ map: f7Texture, depthTest: false, depthWrite: false });
+            const f7Label = new THREE.Sprite(f7LabelMat);
+            f7Label.position.set(f7End.x, f7End.y + 0.02, f7End.z - 0.02);
+            f7Label.scale.set(0.16, 0.03, 1);
+            f7Label.userData = { feature: 7, name: 'Medium gravel Annotation', isAnnotation: true, labelText: 'Medium gravel' };
+            f7Label.renderOrder = 2000;
+            scene.add(f7Label);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f7Label);
+
+            // Register feature 7
+            featureAnnotations[7] = { dot: greenDot7, line: f7Line, label: f7Label };
+
+            // Add green dot for Feature 8 - Vegetation & soil
+            const greenDot8Geometry = new THREE.SphereGeometry(0.0025, 16, 12);
+            const greenDot8Material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const greenDot8 = new THREE.Mesh(greenDot8Geometry, greenDot8Material);
+            greenDot8.position.set(-0.594, 0.300, 0.711);
+            greenDot8.renderOrder = 1000;
+            greenDot8.frustumCulled = false;
+            greenDot8.userData = { feature: 8, name: 'Vegetation & soil', isGreenDot: true };
+            scene.add(greenDot8);
+
+            // Line for feature 8 at 45° (+y,-z), length 0.15
+            const f8LineGeometry = new THREE.BufferGeometry();
+            const f8Start = new THREE.Vector3(-0.594, 0.300, 0.711);
+            const d45_8 = 0.15 / Math.sqrt(2);
+            const f8End = new THREE.Vector3(f8Start.x, f8Start.y + d45_8, f8Start.z - d45_8);
+            f8LineGeometry.setFromPoints([f8Start, f8End]);
+            const f8LineMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 0.00125 });
+            const f8Line = new THREE.Line(f8LineGeometry, f8LineMaterial);
+            f8Line.userData = { feature: 8, name: 'Vegetation & soil Line', isAnnotation: true };
+            scene.add(f8Line);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f8Line);
+
+            // Label for feature 8
+            const f8Canvas = document.createElement('canvas');
+            const f8Ctx = f8Canvas.getContext('2d');
+            f8Canvas.width = 256; f8Canvas.height = 64;
+            f8Ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            f8Ctx.fillRect(0, 0, f8Canvas.width, f8Canvas.height);
+            f8Ctx.fillStyle = '#00ff00';
+            f8Ctx.font = '24px Arial';
+            f8Ctx.textAlign = 'center';
+            f8Ctx.fillText('Vegetation & soil', f8Canvas.width/2, f8Canvas.height/2 + 8);
+            const f8Texture = new THREE.CanvasTexture(f8Canvas);
+            const f8LabelMat = new THREE.SpriteMaterial({ map: f8Texture, depthTest: false, depthWrite: false });
+            const f8Label = new THREE.Sprite(f8LabelMat);
+            f8Label.position.set(f8End.x, f8End.y + 0.02, f8End.z - 0.02);
+            f8Label.scale.set(0.18, 0.03, 1);
+            f8Label.userData = { feature: 8, name: 'Vegetation & soil Annotation', isAnnotation: true, labelText: 'Vegetation & soil' };
+            f8Label.renderOrder = 2000;
+            scene.add(f8Label);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f8Label);
+
+            // Register feature 8
+            featureAnnotations[8] = { dot: greenDot8, line: f8Line, label: f8Label };
+
+            // Add green dot for Feature 10 - One-flow valves
+            const greenDot10Geometry = new THREE.SphereGeometry(0.0025, 16, 12);
+            const greenDot10Material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const greenDot10 = new THREE.Mesh(greenDot10Geometry, greenDot10Material);
+            greenDot10.position.set(-1.636, -0.043, -0.142);
+            greenDot10.renderOrder = 1000;
+            greenDot10.frustumCulled = false;
+            greenDot10.userData = { feature: 10, name: 'One-flow valves', isGreenDot: true };
+            scene.add(greenDot10);
+
+            // Line for feature 10 at 45° (+y,-z), length 0.15
+            const f10LineGeometry = new THREE.BufferGeometry();
+            const f10Start = new THREE.Vector3(-1.636, -0.043, -0.142);
+            const d45_10 = 0.15 / Math.sqrt(2);
+            const f10End = new THREE.Vector3(f10Start.x, f10Start.y + d45_10, f10Start.z - d45_10);
+            f10LineGeometry.setFromPoints([f10Start, f10End]);
+            const f10LineMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 0.00125 });
+            const f10Line = new THREE.Line(f10LineGeometry, f10LineMaterial);
+            f10Line.userData = { feature: 10, name: 'One-flow valves Line', isAnnotation: true };
+            scene.add(f10Line);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f10Line);
+
+            // Label for feature 10
+            const f10Canvas = document.createElement('canvas');
+            const f10Ctx = f10Canvas.getContext('2d');
+            f10Canvas.width = 256; f10Canvas.height = 64;
+            f10Ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            f10Ctx.fillRect(0, 0, f10Canvas.width, f10Canvas.height);
+            f10Ctx.fillStyle = '#00ff00';
+            f10Ctx.font = '24px Arial';
+            f10Ctx.textAlign = 'center';
+            f10Ctx.fillText('One-flow valves', f10Canvas.width/2, f10Canvas.height/2 + 8);
+            const f10Texture = new THREE.CanvasTexture(f10Canvas);
+            const f10LabelMat = new THREE.SpriteMaterial({ map: f10Texture, depthTest: false, depthWrite: false });
+            const f10Label = new THREE.Sprite(f10LabelMat);
+            f10Label.position.set(f10End.x, f10End.y + 0.02, f10End.z - 0.02);
+            f10Label.scale.set(0.16, 0.03, 1);
+            f10Label.userData = { feature: 10, name: 'One-flow valves Annotation', isAnnotation: true, labelText: 'One-flow valves' };
+            f10Label.renderOrder = 2000;
+            scene.add(f10Label);
+            if (typeof annotationLines !== 'undefined') annotationLines.push(f10Label);
+
+            // Register feature 10
+            featureAnnotations[10] = { dot: greenDot10, line: f10Line, label: f10Label };
+
+            // Yellow, red, and green dots removed as requested
+            
+            // Axis and grid display removed as requested
+            console.log('Scene setup complete - axis and grids hidden');
+            
+        }, (progress) => {
+            if (progress.total > 0) {
+                const percentage = (progress.loaded / progress.total) * 100;
+                console.log('Loading progress:', percentage + '%');
+                updateProgress(10 + (percentage * 0.8), 'Loading FBX model...');
+            } else {
+                // Fallback progress simulation
+                updateProgress(50, 'Loading FBX model...');
+            }
+        }, (error) => {
+            console.error('Error loading FBX:', error);
+            // Error handling without UI text
+        });
+    </script>
+</body>
+</html>

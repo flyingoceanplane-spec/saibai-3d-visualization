@@ -1,0 +1,14 @@
+{
+  "name": "saibai-3d-visualization",
+  "version": "1.0.0",
+  "description": "3D visualization project with Three.js for water treatment unit",
+  "main": "main.js",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 8000"
+  },
+  "keywords": ["threejs", "3d", "visualization", "water-treatment", "fbx", "webgl"],
+  "author": "Your Name",
+  "license": "MIT",
+  "type": "commonjs"
+}
